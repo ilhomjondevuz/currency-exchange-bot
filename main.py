@@ -46,22 +46,19 @@ CURRENCIES = {
     "💵 Dollar": {
         "code": "usd",
         "name": "Dollar",
-        "symbol": "$",
-        "state": CurrencyStatesGroup.dollar
+        "symbol": "$"
     },
 
     "💶 Euro": {
         "code": "eur",
         "name": "Euro",
-        "symbol": "€",
-        "state": CurrencyStatesGroup.euro
+        "symbol": "€"
     },
 
     "₽ Ruble": {
         "code": "rub",
         "name": "Ruble",
-        "symbol": "₽",
-        "state": CurrencyStatesGroup.ruble
+        "symbol": "₽"
     }
 }
 
@@ -162,7 +159,6 @@ async def select_currency(
     message: Message,
     state: FSMContext
 ):
-
     currency = CURRENCIES[message.text]
 
     code = currency["code"]

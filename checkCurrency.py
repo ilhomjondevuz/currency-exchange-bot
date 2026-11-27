@@ -1,3 +1,4 @@
+import logging
 from os import getenv
 
 import aiohttp
@@ -6,7 +7,9 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-API_KEY = getenv("EXCHANGE_API_KEY")
+API_URL = getenv("API_URL")
+
+logger = logging.getLogger(__name__)
 
 
 async def getCurrencyData(
@@ -14,20 +17,38 @@ async def getCurrencyData(
     currency2: str
 ) -> dict:
 
-    url = (
-        f"https://v6.exchangerate-api.com/v6/"
-        f"{API_KEY}/pair/{currency1}/{currency2}"
+    if not API_URL:
+        raise ValueError("API_URL .env faylida topilmadi!")
+
+    url = API_URL.format(
+        currency1=currency1.lower(),
+        currency2=currency2.lower()
     )
 
     timeout = aiohttp.ClientTimeout(total=15)
 
-    async with aiohttp.ClientSession(timeout=timeout) as session:
-        async with session.get(url) as response:
-            response.raise_for_status()
+    try:
+        async with aiohttp.ClientSession(
+            timeout=timeout
+        ) as session:
 
-            data = await response.json()
+            async with session.get(url) as response:
 
-            if data.get("result") != "success":
-                raise ValueError("Exchange API returned an error")
+                response.raise_for_status()
 
-            return data
+                data = await response.json()
+
+                if data.get("result") != "success":
+                    raise ValueError(
+                        f"Exchange API error: {data.get('error-type')}"
+                    )
+
+                return data
+
+    except aiohttp.ClientError:
+        logger.exception("Currency API request failed")
+        raise
+
+    except TimeoutError:
+        logger.exception("Currency API request timed out")
+        raise
